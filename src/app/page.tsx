@@ -41,23 +41,6 @@ export default function Home() {
     }
     rafId = requestAnimationFrame(raf)
 
-    // Less frequent cleanup to reduce performance impact
-    const cleanupV0Elements = () => {
-      try {
-        const potentialV0Elements = document.querySelectorAll('div[style*="position: fixed"]')
-        potentialV0Elements.forEach((element) => {
-          const textContent = element.textContent?.toLowerCase() || ""
-          if (textContent.includes("built with") || textContent.includes("v0") || textContent.includes("vercel")) {
-            element.remove()
-          }
-        })
-      } catch (error) {
-        // Silently handle any errors
-      }
-    }
-
-    const cleanupInterval = setInterval(cleanupV0Elements, 3000)
-
     // Fetch current resume URL
     const fetchCurrentResume = async () => {
       try {
@@ -78,7 +61,6 @@ export default function Home() {
     return () => {
       lenis.destroy()
       cancelAnimationFrame(rafId)
-      clearInterval(cleanupInterval)
     }
   }, [])
 
@@ -87,16 +69,18 @@ export default function Home() {
   }
 
   return (
-    <div className="bg-black text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[#070b14] text-white overflow-x-hidden">
       <Navigation onResumeClick={handleResumeClick} />
-      <Hero />
-      <About />
-      <Education />
-      <Projects />
-      <Skills />
-      <Achievements />
-      <Certifications />
-      <Contact />
+      <main>
+        <Hero onResumeClick={handleResumeClick} />
+        <About />
+        <Education />
+        <Projects />
+        <Skills />
+        <Achievements />
+        <Certifications />
+        <Contact />
+      </main>
       <ScrollToggle />
 
       {/* Global Resume Modal */}

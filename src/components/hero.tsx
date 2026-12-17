@@ -3,26 +3,28 @@
 import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
 import { Download, Eye, MessageCircle, MapPin, Building2 } from "lucide-react"
-import ResumeModal from "./resume-modal"
+
+const particlePositions = Array.from({ length: 20 }, (_, index) => ({
+  x: (index * 37 + 11) % 96,
+  y: (index * 53 + 7) % 92,
+  duration: 12 + (index % 5) * 2,
+}))
 
 // Lightweight floating particles animation
 const FloatingParticles = () => {
   return (
     <div className="absolute inset-0 overflow-hidden">
-      {[...Array(20)].map((_, i) => (
+      {particlePositions.map((particle, i) => (
         <motion.div
           key={i}
           className="absolute w-2 h-2 bg-gradient-to-r from-blue-400 to-purple-600 rounded-full opacity-20"
-          initial={{
-            x: Math.random() * (typeof window !== "undefined" ? window.innerWidth : 1200),
-            y: Math.random() * (typeof window !== "undefined" ? window.innerHeight : 800),
-          }}
+          initial={{ left: `${particle.x}%`, top: `${particle.y}%` }}
           animate={{
-            x: Math.random() * (typeof window !== "undefined" ? window.innerWidth : 1200),
-            y: Math.random() * (typeof window !== "undefined" ? window.innerHeight : 800),
+            x: [0, i % 2 === 0 ? 28 : -24, 0],
+            y: [0, i % 3 === 0 ? -36 : 28, 0],
           }}
           transition={{
-            duration: Math.random() * 10 + 10,
+            duration: particle.duration,
             repeat: Number.POSITIVE_INFINITY,
             repeatType: "reverse",
             ease: "linear",
@@ -65,10 +67,13 @@ const GradientOrb = () => {
   )
 }
 
-export default function Hero() {
+interface HeroProps {
+  onResumeClick?: () => void
+}
+
+export default function Hero({ onResumeClick }: HeroProps) {
   const [resumeUrl, setResumeUrl] = useState("/resume/Daniel_Thatu_Resume.pdf")
   const [isDownloading, setIsDownloading] = useState(false)
-  const [isModalOpen, setIsModalOpen] = useState(false)
 
   useEffect(() => {
     // Fetch current resume URL from API
@@ -146,7 +151,7 @@ export default function Hero() {
   }
 
   const handleViewResume = () => {
-    setIsModalOpen(true)
+    onResumeClick?.()
   }
 
   return (
@@ -332,8 +337,6 @@ export default function Hero() {
         </div>
       </section>
 
-      {/* Resume Modal */}
-      <ResumeModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} resumeUrl={resumeUrl} />
     </>
   )
 }

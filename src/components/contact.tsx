@@ -149,6 +149,7 @@ export default function Contact() {
                 href="https://github.com/DanielThatu47"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Open Daniel Thatu's GitHub profile"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
                 className="p-3 bg-gray-800 hover:bg-gray-700 rounded-2xl transition-colors duration-200"
@@ -159,6 +160,7 @@ export default function Contact() {
                 href="https://linkedin.com/in/danielthatu"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Open Daniel Thatu's LinkedIn profile"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
                 className="p-3 bg-blue-600 hover:bg-blue-700 rounded-2xl transition-colors duration-200"
@@ -182,6 +184,8 @@ export default function Contact() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
+                role={submitStatus.type === "error" ? "alert" : "status"}
+                aria-live="polite"
                 className={`p-4 rounded-2xl flex items-center space-x-2 ${
                   submitStatus.type === "success"
                     ? "bg-green-900/20 border border-green-800 text-green-300"
@@ -264,7 +268,8 @@ export default function Contact() {
               disabled={isSubmitting}
               whileHover={{ scale: isSubmitting ? 1 : 1.05 }}
               whileTap={{ scale: isSubmitting ? 1 : 0.95 }}
-              className={`w-full flex items-center justify-center space-x-2 px-6 py-3 rounded-2xl font-medium text-white transition-all duration-200 ${
+              aria-busy={isSubmitting}
+              className={`w-full flex items-center justify-center space-x-2 px-6 py-3 rounded-2xl font-medium text-white transition-all duration-200 focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
                 isSubmitting
                   ? "bg-gray-600 cursor-not-allowed"
                   : "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"

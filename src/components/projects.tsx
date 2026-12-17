@@ -180,8 +180,8 @@ export default function Projects() {
           const featuredScreenshot = getFeaturedScreenshot(project.id)
 
           return (
-            <motion.div
-              key={index}
+            <motion.article
+              key={project.id}
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
               transition={{
@@ -189,18 +189,26 @@ export default function Projects() {
                 delay: index * 0.1,
                 ease: "easeOut",
               }}
-              className="bg-gray-900/50 backdrop-blur-sm rounded-xl border border-gray-800 hover:border-purple-500/50 transition-all duration-300 group hover:scale-[1.02] will-change-transform overflow-hidden"
+              aria-labelledby={`project-${project.id}-title`}
+              className="bg-slate-900/70 backdrop-blur-sm rounded-3xl border border-white/10 hover:border-purple-400/50 transition-all duration-300 group hover:-translate-y-1 will-change-transform overflow-hidden shadow-xl shadow-black/10"
             >
               {/* Project Screenshot */}
-              {featuredScreenshot && (
-                <div className="aspect-video bg-gray-800 overflow-hidden">
+              <div className="aspect-video bg-gradient-to-br from-slate-800 to-slate-950 overflow-hidden relative">
+                {featuredScreenshot ? (
                   <img
                     src={featuredScreenshot.image_url || "/placeholder.svg"}
                     alt={featuredScreenshot.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                </div>
-              )}
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-slate-600">
+                    <Icon size={48} aria-hidden="true" />
+                  </div>
+                )}
+                <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/40 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur-sm">
+                  Featured work
+                </span>
+              </div>
 
               <div className="p-6">
                 <div className="flex items-center mb-4">
@@ -208,7 +216,7 @@ export default function Projects() {
                     <Icon size={24} className="text-white" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-white group-hover:text-purple-300 transition-colors">
+                    <h3 id={`project-${project.id}-title`} className="text-xl font-bold text-white group-hover:text-purple-300 transition-colors">
                       {project.title}
                     </h3>
                     <div className="flex items-center text-gray-400 text-sm mt-1">
@@ -287,7 +295,7 @@ export default function Projects() {
                   )}
                 </div>
               </div>
-            </motion.div>
+            </motion.article>
           )
         })}
       </div>

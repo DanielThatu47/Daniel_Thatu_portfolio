@@ -2,67 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Force include rounded corner utilities */
 @layer utilities {
-  .rounded-2xl {
-    border-radius: 1rem;
-  }
-  .rounded-3xl {
-    border-radius: 1.5rem;
-  }
-  .rounded-t-2xl {
-    border-top-left-radius: 1rem;
-    border-top-right-radius: 1rem;
-  }
+  .rounded-2xl { border-radius: 1rem; }
+  .rounded-3xl { border-radius: 1.5rem; }
+  .rounded-t-2xl { border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
 }
 
-/* Hide any v0 branding elements with CSS */
-[data-v0-popup],
-[class*="v0-popup"],
-[class*="v0-branding"],
-[class*="built-with-v0"],
-.v0-watermark,
-#v0-popup {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-/* Hide elements that might contain v0 branding text */
-*[aria-label*="Built with v0"],
-*[aria-label*="v0.dev"] {
-  display: none !important;
-}
-
-/* Performance optimizations */
 * {
   box-sizing: border-box;
 }
 
-/* Smooth scrolling optimizations */
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #000000;
+  background: #070b14;
   color: #ffffff;
   font-family: "Inter", sans-serif;
   overflow-x: hidden;
 }
 
-/* GPU acceleration for better performance */
+::selection {
+  background: rgba(129, 140, 248, 0.45);
+  color: #ffffff;
+}
+
+section[id] {
+  scroll-margin-top: 6rem;
+}
+
+a,
+button,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+}
+
 .will-change-transform {
   will-change: transform;
 }
 
-/* Animation delay utility */
 .animation-delay-150 {
   animation-delay: 150ms;
 }
 
-/* Optimize animations */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -71,47 +60,35 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  html {
+    scroll-behavior: auto;
+  }
 }
 
-/* Custom scrollbar for better aesthetics */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #1a1a1a;
+  background: #0d1321;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #4f46e5;
-  border-radius: 4px;
+  background: #6366f1;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6366f1;
+  background: #818cf8;
 }
 
-/* Optimize for mobile scrolling */
 @supports (-webkit-overflow-scrolling: touch) {
   body {
     -webkit-overflow-scrolling: touch;
   }
 }
 
-/* Hide any potential branding iframes */
-iframe[src*="v0"],
-iframe[src*="vercel"] {
-  display: none !important;
-}
-
-/* Reduce motion for better performance on lower-end devices */
-@media (max-width: 768px) {
-  .animate-pulse {
-    animation: none;
-  }
-}
-
-/* Modal backdrop blur support */
 @supports (backdrop-filter: blur(8px)) {
   .backdrop-blur-sm {
     backdrop-filter: blur(8px);

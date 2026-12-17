@@ -156,17 +156,19 @@ export default function ProjectDetailsPage() {
   }
 
   const nextImage = () => {
+    if (!screenshots.length) return
     setCurrentImageIndex((prev) => (prev + 1) % screenshots.length)
   }
 
   const prevImage = () => {
+    if (!screenshots.length) return
     setCurrentImageIndex((prev) => (prev - 1 + screenshots.length) % screenshots.length)
   }
 
   if (!project) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <div className="text-center">
+        <div className="text-center px-6">
           <h1 className="text-2xl font-bold mb-4">Project Not Found</h1>
           <Link href="/" className="text-purple-400 hover:text-purple-300">
             ← Back to Home
@@ -229,7 +231,7 @@ export default function ProjectDetailsPage() {
             </h2>
 
             <div className="relative mb-6">
-              <div className="bg-gray-800 rounded-2xl overflow-hidden flex items-center justify-center min-h-[400px]">
+              <div className="bg-slate-900/80 rounded-3xl overflow-hidden flex items-center justify-center min-h-[280px] sm:min-h-[400px] border border-white/10 shadow-2xl">
                 <img
                   src={screenshots[currentImageIndex]?.image_url || "/placeholder.svg"}
                   alt={screenshots[currentImageIndex]?.title}
@@ -241,13 +243,17 @@ export default function ProjectDetailsPage() {
                 <>
                   <button
                     onClick={prevImage}
-                    className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-all duration-200"
+                    type="button"
+                    aria-label="View previous screenshot"
+                    className="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white p-3 rounded-full transition-all duration-200 focus-visible:ring-2 focus-visible:ring-purple-300"
                   >
                     <ChevronLeft size={20} />
                   </button>
                   <button
                     onClick={nextImage}
-                    className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-all duration-200"
+                    type="button"
+                    aria-label="View next screenshot"
+                    className="absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white p-3 rounded-full transition-all duration-200 focus-visible:ring-2 focus-visible:ring-purple-300"
                   >
                     <ChevronRight size={20} />
                   </button>
@@ -271,6 +277,9 @@ export default function ProjectDetailsPage() {
                   <button
                     key={screenshot.id}
                     onClick={() => setCurrentImageIndex(index)}
+                    type="button"
+                    aria-label={`View screenshot ${index + 1}: ${screenshot.title}`}
+                    aria-current={index === currentImageIndex ? "true" : undefined}
                     className={`flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all duration-200 ${
                       index === currentImageIndex
                         ? "border-purple-500 ring-2 ring-purple-500/30"
