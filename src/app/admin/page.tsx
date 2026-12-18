@@ -8,6 +8,7 @@ import ResumeUpload from "@/components/admin/resume-upload"
 import ProjectScreenshotsManager from "@/components/admin/project-screenshots-manager"
 import ProjectManager from "@/components/admin/project-manager"
 import ProjectApkManager from "@/components/admin/project-apk-manager"
+import ExperienceManager from "@/components/admin/experience-manager"
 import ConnectionTest from "@/components/admin/connection-test"
 import { Shield, FileText, Eye, EyeOff, ExternalLink, ImageIcon } from "lucide-react"
 
@@ -320,6 +321,13 @@ export default function AdminPage() {
               <FileText size={16} />
               <span>APKs</span>
             </button>
+            <button
+              onClick={() => setActiveTab("experience")}
+              className={`flex items-center space-x-2 px-4 py-2 rounded-2xl font-medium transition-all duration-200 whitespace-nowrap ${activeTab === "experience" ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800"}`}
+            >
+              <FileText size={16} />
+              <span>Experience</span>
+            </button>
 
           </div>
         </div>
@@ -358,6 +366,7 @@ export default function AdminPage() {
           )}
 
           {activeTab === "apks" && <motion.div key="apks" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}><ProjectApkManager /></motion.div>}
+          {activeTab === "experience" && <motion.div key="experience" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}><ExperienceManager /></motion.div>}
 
 
         </AnimatePresence>

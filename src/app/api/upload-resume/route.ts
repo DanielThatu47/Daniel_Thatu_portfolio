@@ -23,6 +23,12 @@ function supabaseHeaders(extra: Record<string, string> = {}): Record<string, str
 // so we rely on that rather than token validation here.
 export async function POST(request: NextRequest) {
 
+  const incomingToken = request.headers.get("x-admin-token")
+  const cookieToken = request.cookies.get("admin_session")?.value
+  if (!ADMIN_TOKEN || (incomingToken !== ADMIN_TOKEN && cookieToken !== ADMIN_TOKEN)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
   // ── Env check ─────────────────────────────────────────────────────────────
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     console.error("Supabase env vars are not set")
@@ -142,7 +148,7 @@ export async function POST(request: NextRequest) {
       const datePattern = /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|\d{4}/i
       const drafts = relevant.filter((line: string) => datePattern.test(line) && line.length < 180).slice(0, 12).map((line: string, index: number) => ({
         role: relevant[Math.max(0, relevant.indexOf(line) - 1)]?.slice(0, 140) || "Professional Experience",
-        company: "",
+        company: "Review company from resume",
         start_date: line,
         description: relevant.slice(relevant.indexOf(line) + 1, relevant.indexOf(line) + 4).join(" ").slice(0, 1000),
         technologies: [], source: "resume-scan", is_published: false, display_order: index,

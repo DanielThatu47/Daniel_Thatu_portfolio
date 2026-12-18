@@ -8,8 +8,11 @@ const client = createClient(url || "https://placeholder.supabase.co", key || "pl
 
 function authorized(request: NextRequest) { return Boolean(adminToken && (request.headers.get("x-admin-token") === adminToken || request.cookies.get("admin_session")?.value === adminToken)) }
 
-export async function GET() {
-  const { data, error } = await client.from("experiences").select("*").eq("is_published", true).order("display_order", { ascending: true }).order("start_date", { ascending: false })
+export async function GET(request: NextRequest) {
+  const isAdmin = authorized(request)
+  let query = client.from("experiences").select("*").order("display_order", { ascending: true }).order("start_date", { ascending: false })
+  if (!isAdmin) query = query.eq("is_published", true)
+  const { data, error } = await query
   if (error) return NextResponse.json({ experiences: [] })
   return NextResponse.json({ experiences: data || [] })
 }

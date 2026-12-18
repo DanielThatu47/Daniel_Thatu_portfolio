@@ -38,5 +38,12 @@ create index if not exists experiences_published_order on experiences(is_publish
 
 alter table projects enable row level security;
 alter table experiences enable row level security;
-create policy "public can read published projects" on projects for select using (is_published = true);
-create policy "public can read published experiences" on experiences for select using (is_published = true);
+do $$ begin
+  create policy "public can read published projects" on projects for select using (is_published = true);
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
+  create policy "public can read published experiences" on experiences for select using (is_published = true);
+exception when duplicate_object then null;
+end $$;
