@@ -283,11 +283,11 @@ export default function AdminPage() {
         </motion.div>
 
         {/* Tab Navigation */}
-        <div className="flex justify-center mb-8 overflow-x-auto">
-          <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-2 border border-gray-800 flex space-x-2">
+        <div className="mx-auto mb-8 w-full max-w-3xl">
+          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-gray-800 bg-gray-900/50 p-2 backdrop-blur-sm sm:grid-cols-5">
             <button
               onClick={() => setActiveTab("resume")}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-2xl font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`flex items-center justify-center gap-2 rounded-xl px-2 py-3 text-sm font-medium transition-all duration-200 ${
                 activeTab === "resume" ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800"
               }`}
             >
@@ -296,7 +296,7 @@ export default function AdminPage() {
             </button>
             <button
               onClick={() => setActiveTab("screenshots")}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-2xl font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`flex items-center justify-center gap-2 rounded-xl px-2 py-3 text-sm font-medium transition-all duration-200 ${
                 activeTab === "screenshots"
                   ? "bg-purple-600 text-white"
                   : "text-gray-400 hover:text-white hover:bg-gray-800"
@@ -307,7 +307,7 @@ export default function AdminPage() {
             </button>
             <button
               onClick={() => setActiveTab("projects")}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-2xl font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`flex items-center justify-center gap-2 rounded-xl px-2 py-3 text-sm font-medium transition-all duration-200 ${
                 activeTab === "projects" ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800"
               }`}
             >
@@ -316,14 +316,14 @@ export default function AdminPage() {
             </button>
             <button
               onClick={() => setActiveTab("apks")}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-2xl font-medium transition-all duration-200 whitespace-nowrap ${activeTab === "apks" ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800"}`}
+              className={`flex items-center justify-center gap-2 rounded-xl px-2 py-3 text-sm font-medium transition-all duration-200 ${activeTab === "apks" ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800"}`}
             >
               <FileText size={16} />
               <span>APKs</span>
             </button>
             <button
               onClick={() => setActiveTab("experience")}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-2xl font-medium transition-all duration-200 whitespace-nowrap ${activeTab === "experience" ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800"}`}
+              className={`flex items-center justify-center gap-2 rounded-xl px-2 py-3 text-sm font-medium transition-all duration-200 ${activeTab === "experience" ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800"}`}
             >
               <FileText size={16} />
               <span>Experience</span>
