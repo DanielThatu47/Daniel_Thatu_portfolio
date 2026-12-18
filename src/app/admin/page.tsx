@@ -6,6 +6,8 @@ import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import ResumeUpload from "@/components/admin/resume-upload"
 import ProjectScreenshotsManager from "@/components/admin/project-screenshots-manager"
+import ProjectManager from "@/components/admin/project-manager"
+import ProjectApkManager from "@/components/admin/project-apk-manager"
 import ConnectionTest from "@/components/admin/connection-test"
 import { Shield, FileText, Eye, EyeOff, ExternalLink, ImageIcon } from "lucide-react"
 
@@ -302,6 +304,22 @@ export default function AdminPage() {
               <ImageIcon size={16} />
               <span>Screenshots</span>
             </button>
+            <button
+              onClick={() => setActiveTab("projects")}
+              className={`flex items-center space-x-2 px-4 py-2 rounded-2xl font-medium transition-all duration-200 whitespace-nowrap ${
+                activeTab === "projects" ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800"
+              }`}
+            >
+              <FileText size={16} />
+              <span>Projects</span>
+            </button>
+            <button
+              onClick={() => setActiveTab("apks")}
+              className={`flex items-center space-x-2 px-4 py-2 rounded-2xl font-medium transition-all duration-200 whitespace-nowrap ${activeTab === "apks" ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800"}`}
+            >
+              <FileText size={16} />
+              <span>APKs</span>
+            </button>
 
           </div>
         </div>
@@ -332,6 +350,14 @@ export default function AdminPage() {
               <ProjectScreenshotsManager />
             </motion.div>
           )}
+
+          {activeTab === "projects" && (
+            <motion.div key="projects" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ duration: 0.3 }}>
+              <ProjectManager />
+            </motion.div>
+          )}
+
+          {activeTab === "apks" && <motion.div key="apks" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}><ProjectApkManager /></motion.div>}
 
 
         </AnimatePresence>

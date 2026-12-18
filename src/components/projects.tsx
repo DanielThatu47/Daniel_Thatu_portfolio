@@ -3,7 +3,7 @@
 import { motion } from "framer-motion"
 import { useInView } from "framer-motion"
 import { useRef, useState, useEffect } from "react"
-import { Github, ExternalLink, Calendar, TrendingUp, Brain, Heart, Eye } from "lucide-react"
+import { Github, ExternalLink, Calendar, TrendingUp, Brain, Heart, Eye, Smartphone, Globe } from "lucide-react"
 import Link from "next/link"
 
 interface ProjectScreenshot {
@@ -112,12 +112,20 @@ const projectsData = [
   },
 ]
 
+type PortfolioProject = (typeof projectsData)[number] & { project_type?: "website" | "apk" }
+
 export default function Projects() {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: "-100px" })
+  const [projects, setProjects] = useState<PortfolioProject[]>(projectsData)
   const [projectScreenshots, setProjectScreenshots] = useState<{ [key: string]: ProjectScreenshot[] }>({})
+  const [apkUrls, setApkUrls] = useState<{ [key: string]: string }>({})
 
   useEffect(() => {
+    fetch("/api/projects").then((response) => response.ok ? response.json() : { projects: [] }).then((data) => {
+      if (Array.isArray(data.projects) && data.projects.length) setProjects(data.projects)
+    }).catch(() => undefined)
+
     // Fetch screenshots for all projects
     const fetchAllScreenshots = async () => {
       try {
@@ -150,6 +158,14 @@ export default function Projects() {
     fetchAllScreenshots()
   }, [])
 
+  useEffect(() => {
+    projects.filter((project) => project.project_type === "apk").forEach((project) => {
+      fetch(`/api/project-apks?project_id=${project.id}`).then((response) => response.ok ? response.json() : { apk: null }).then((data) => {
+        if (data.apk?.apk_url) setApkUrls((previous) => ({ ...previous, [project.id]: data.apk.apk_url }))
+      }).catch(() => undefined)
+    })
+  }, [projects])
+
   const getFeaturedScreenshot = (projectId: string) => {
     const screenshots = projectScreenshots[projectId] || []
     // Since we're only fetching featured screenshots, just return the first one
@@ -175,8 +191,8 @@ export default function Projects() {
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-        {projectsData.map((project, index) => {
-          const Icon = project.icon
+        {projects.map((project, index) => {
+          const Icon = project.icon || (project.project_type === "apk" ? Smartphone : Globe)
           const featuredScreenshot = getFeaturedScreenshot(project.id)
 
           return (
@@ -206,7 +222,7 @@ export default function Projects() {
                   </div>
                 )}
                 <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/40 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur-sm">
-                  Featured work
+                  {project.project_type === "apk" ? <><Smartphone size={12} className="mr-1 inline" /> APK project</> : <><Globe size={12} className="mr-1 inline" /> Website project</>}
                 </span>
               </div>
 
@@ -227,6 +243,8 @@ export default function Projects() {
                 </div>
 
                 <p className="text-gray-300 mb-4 leading-relaxed line-clamp-3">{project.description}</p>
+
+                {project.project_type === "apk" && apkUrls[project.id] && <a href={apkUrls[project.id]} target="_blank" rel="noopener noreferrer" className="mb-4 inline-flex items-center gap-2 rounded-lg border border-purple-400/30 bg-purple-400/10 px-3 py-2 text-sm text-purple-200 hover:bg-purple-400/20"><Smartphone size={15} /> Download APK</a>}
 
                 <div className="mb-4">
                   <h4 className="text-sm font-semibold text-purple-300 mb-2">Key Features:</h4>

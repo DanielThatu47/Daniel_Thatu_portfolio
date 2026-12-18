@@ -3,6 +3,9 @@ import { type NextRequest, NextResponse } from "next/server"
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || ""
 const ADMIN_TOKEN = process.env.ADMIN_SECRET_TOKEN || ""
+// Loaded only on the server after a successful upload.
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const pdf = require("pdf-parse")
 
 // Shared headers for every Supabase REST / Storage call.
 // Supabase requires BOTH Authorization AND apikey — missing apikey causes silent 401s.
@@ -130,6 +133,28 @@ export async function POST(request: NextRequest) {
 
     const dbRecord = await insertResponse.json()
 
+    // Scan the uploaded PDF immediately. Entries are drafts until reviewed/published.
+    try {
+      const parsed = await pdf(Buffer.from(fileBuffer))
+      const lines = parsed.text.split(/\r?\n/).map((line: string) => line.replace(/[•●▪]/g, "").trim()).filter(Boolean)
+      const sectionIndex = lines.findIndex((line: string) => /experience|employment|work history/i.test(line))
+      const relevant = sectionIndex >= 0 ? lines.slice(sectionIndex + 1) : []
+      const datePattern = /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|\d{4}/i
+      const drafts = relevant.filter((line: string) => datePattern.test(line) && line.length < 180).slice(0, 12).map((line: string, index: number) => ({
+        role: relevant[Math.max(0, relevant.indexOf(line) - 1)]?.slice(0, 140) || "Professional Experience",
+        company: "",
+        start_date: line,
+        description: relevant.slice(relevant.indexOf(line) + 1, relevant.indexOf(line) + 4).join(" ").slice(0, 1000),
+        technologies: [], source: "resume-scan", is_published: false, display_order: index,
+      }))
+      if (drafts.length) {
+        await fetch(`${SUPABASE_URL}/rest/v1/experiences?source=eq.resume-scan`, { method: "DELETE", headers: supabaseHeaders() })
+        await fetch(`${SUPABASE_URL}/rest/v1/experiences`, { method: "POST", headers: supabaseHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(drafts) })
+      }
+    } catch (scanError) {
+      console.warn("Resume uploaded but automatic experience scan failed:", scanError)
+    }
+
     return NextResponse.json(
       {
         success: true,
@@ -157,7 +182,8 @@ export async function POST(request: NextRequest) {
 // Also protected — only the admin panel needs this.
 export async function GET(request: NextRequest) {
   const incomingToken = request.headers.get("x-admin-token")
-  if (!ADMIN_TOKEN || incomingToken !== ADMIN_TOKEN) {
+  const cookieToken = request.cookies.get("admin_session")?.value
+  if (!ADMIN_TOKEN || (incomingToken !== ADMIN_TOKEN && cookieToken !== ADMIN_TOKEN)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 

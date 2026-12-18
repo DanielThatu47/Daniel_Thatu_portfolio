@@ -4,19 +4,26 @@ import { useState, useEffect } from "react"
 import { Smartphone, Upload, Trash2, FileCode, Loader2 } from "lucide-react"
 import NotificationModal from "./notification-modal"
 
-const projects = [
+const legacyProjects = [
   { id: "stock-prediction-system", name: "Stock Prediction System" },
   { id: "ai-quiz-generator", name: "AI Quiz Generator System" },
   { id: "ngo-management-system", name: "NGO Management System" },
 ]
 
 export default function ProjectApkManager() {
+  const [projects, setProjects] = useState(legacyProjects)
   const [selectedProject, setSelectedProject] = useState("")
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [currentApk, setCurrentApk] = useState<any>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const [notification, setNotification] = useState<any>({ isOpen: false, type: null, message: "" })
+
+  useEffect(() => {
+    fetch("/api/projects").then((response) => response.ok ? response.json() : { projects: [] }).then((data) => {
+      if (data.projects?.length) setProjects(data.projects.map((project: any) => ({ id: project.id, name: project.title })))
+    }).catch(() => undefined)
+  }, [])
 
   useEffect(() => {
     if (selectedProject) fetchApk()

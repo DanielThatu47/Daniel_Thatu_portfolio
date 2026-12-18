@@ -16,7 +16,18 @@ export async function POST(request: NextRequest) {
     }
 
     if (password === adminPassword) {
-      return NextResponse.json({ success: true }, { status: 200 })
+      const response = NextResponse.json({ success: true }, { status: 200 })
+      const token = process.env.ADMIN_SECRET_TOKEN
+      if (token) {
+        response.cookies.set("admin_session", token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          maxAge: 24 * 60 * 60,
+          path: "/",
+        })
+      }
+      return response
     } else {
       return NextResponse.json({ error: "Invalid password" }, { status: 401 })
     }

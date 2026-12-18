@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { ArrowLeft, Calendar, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react"
+import { ArrowLeft, Calendar, ChevronLeft, ChevronRight, ImageIcon, Smartphone, Globe } from "lucide-react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 
@@ -114,11 +114,21 @@ const projectsData = {
 export default function ProjectDetailsPage() {
   const params = useParams()
   const projectId = params.id as string
-  const project = projectsData[projectId as keyof typeof projectsData]
+  const [project, setProject] = useState<any>(projectsData[projectId as keyof typeof projectsData])
+  const [apkUrl, setApkUrl] = useState("")
 
   const [screenshots, setScreenshots] = useState<ProjectScreenshot[]>([])
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    fetch(`/api/projects?id=${projectId}`).then((response) => response.ok ? response.json() : { projects: [] }).then((data) => {
+      if (data.projects?.[0]) setProject(data.projects[0])
+    }).catch(() => undefined)
+    fetch(`/api/project-apks?project_id=${projectId}`).then((response) => response.ok ? response.json() : { apk: null }).then((data) => {
+      if (data.apk?.apk_url) setApkUrl(data.apk.apk_url)
+    }).catch(() => undefined)
+  }, [projectId])
 
   // Scroll to top when component mounts or project changes
   useEffect(() => {
@@ -215,6 +225,10 @@ export default function ProjectDetailsPage() {
             <Calendar size={16} className="mr-2" />
             <span>{project.duration}</span>
           </div>
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-slate-300">
+            {project.project_type === "apk" ? <><Smartphone size={15} /> Android APK</> : <><Globe size={15} /> Website</>}
+          </div>
+          {project.project_type === "apk" && apkUrl && <a href={apkUrl} target="_blank" rel="noopener noreferrer" className="mb-4 ml-2 inline-flex items-center gap-2 rounded-xl bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-500"><Smartphone size={16} /> Download APK</a>}
         </motion.div>
 
         {/* Screenshots Gallery */}
@@ -318,7 +332,7 @@ export default function ProjectDetailsPage() {
         >
           <h2 className="text-2xl font-bold text-white mb-6">Key Features</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {project.features.map((feature, index) => (
+            {project.features.map((feature: string, index: number) => (
               <div
                 key={index}
                 className="flex items-start space-x-3 p-4 bg-gray-900/50 rounded-xl border border-gray-800"
@@ -339,7 +353,7 @@ export default function ProjectDetailsPage() {
         >
           <h2 className="text-2xl font-bold text-white mb-6">Technologies Used</h2>
           <div className="flex flex-wrap gap-3">
-            {project.technologies.map((tech, index) => (
+            {project.technologies.map((tech: string, index: number) => (
               <span
                 key={index}
                 className="px-4 py-2 bg-blue-900/30 text-blue-300 rounded-xl border border-blue-800 font-medium"

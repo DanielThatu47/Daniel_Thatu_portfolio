@@ -10,6 +10,7 @@ import Skills from "@/components/skills"
 import Achievements from "@/components/achievements"
 import Certifications from "@/components/certifications"
 import Contact from "@/components/contact"
+import WorkExperience from "@/components/work-experience"
 import Navigation from "@/components/navigation"
 import ScrollToggle from "@/components/scroll-to-top"
 import ResumeModal from "@/components/resume-modal"
@@ -44,7 +45,7 @@ export default function Home() {
     // Fetch current resume URL
     const fetchCurrentResume = async () => {
       try {
-        const response = await fetch("/api/upload-resume")
+        const response = await fetch("/api/download-resume")
         if (response.ok) {
           const data = await response.json()
           if (data.data?.file_url) {
@@ -74,6 +75,7 @@ export default function Home() {
       <main>
         <Hero onResumeClick={handleResumeClick} />
         <About />
+        <WorkExperience />
         <Education />
         <Projects />
         <Skills />

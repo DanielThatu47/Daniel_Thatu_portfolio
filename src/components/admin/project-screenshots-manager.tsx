@@ -19,13 +19,14 @@ interface ProjectScreenshot {
   created_at: string
 }
 
-const projects = [
+const legacyProjects = [
   { id: "stock-prediction-system", name: "Stock Prediction System" },
   { id: "ai-quiz-generator", name: "AI Quiz Generator System" },
   { id: "ngo-management-system", name: "NGO Management System" },
 ]
 
 export default function ProjectScreenshotsManager() {
+  const [projects, setProjects] = useState(legacyProjects)
   const [selectedProject, setSelectedProject] = useState("")
   const [screenshots, setScreenshots] = useState<ProjectScreenshot[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -49,6 +50,12 @@ export default function ProjectScreenshotsManager() {
     message: string
     isOpen: boolean
   }>({ type: null, message: "", isOpen: false })
+
+  useEffect(() => {
+    fetch("/api/projects").then((response) => response.ok ? response.json() : { projects: [] }).then((data) => {
+      if (data.projects?.length) setProjects(data.projects.map((project: any) => ({ id: project.id, name: project.title })))
+    }).catch(() => undefined)
+  }, [])
 
   // Custom notification function
   const showNotification = (type: "success" | "error", message: string) => {
