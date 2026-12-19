@@ -1,7 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { supabase } from "@/lib/supabase"
+import { createClient } from "@supabase/supabase-js"
 import { sendContactNotification } from "@/lib/email"
 import type { ContactSubmission } from "@/lib/supabase"
+
+const serverSupabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co",
+  process.env.SUPABASE_SERVICE_ROLE_KEY || "placeholder",
+)
 
 export async function POST(request: NextRequest) {
   try {
@@ -36,7 +42,7 @@ export async function POST(request: NextRequest) {
       message: message.trim(),
     }
 
-    const { data, error: dbError } = await supabase.from("contact_submissions").insert([contactData]).select().single()
+    const { data, error: dbError } = await serverSupabase.from("contact_submissions").insert([contactData]).select().single()
 
     if (dbError) {
       console.error("Database error:", dbError)

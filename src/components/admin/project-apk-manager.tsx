@@ -10,6 +10,11 @@ const legacyProjects = [
   { id: "ngo-management-system", name: "NGO Management System" },
 ]
 
+async function readResponse(response: Response) {
+  const text = await response.text()
+  try { return JSON.parse(text) } catch { return { error: text || `Request failed with status ${response.status}` } }
+}
+
 export default function ProjectApkManager() {
   const [projects, setProjects] = useState(legacyProjects)
   const [selectedProject, setSelectedProject] = useState("")
@@ -34,10 +39,10 @@ export default function ProjectApkManager() {
     try {
       const res = await fetch(`/api/project-apks?project_id=${selectedProject}`)
       if (!res.ok) {
-        const errorData = await res.json()
+        const errorData = await readResponse(res)
         throw new Error(errorData.error || "Failed to fetch APK")
       }
-      const data = await res.json()
+      const data = await readResponse(res)
       setCurrentApk(data.apk)
     } catch (error) {
       console.error("[v0] Fetch APK error:", error)
@@ -56,14 +61,14 @@ export default function ProjectApkManager() {
 
     try {
       const res = await fetch("/api/project-apks", { method: "POST", body: formData })
-      const data = await res.json()
+      const data = await readResponse(res)
 
       if (res.ok) {
         setNotification({ isOpen: true, type: "success", message: "APK uploaded successfully!" })
         setSelectedFile(null)
         fetchApk()
       } else {
-        throw new Error(data.error || "Upload failed")
+        throw new Error(data.error || data.details || "Upload failed")
       }
     } catch (error: any) {
       setNotification({ isOpen: true, type: "error", message: error.message || "Upload failed." })

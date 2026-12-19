@@ -15,6 +15,14 @@ export type Experience = {
   technologies?: string[]
 }
 
+function formatMonth(value?: string) {
+  if (!value) return ""
+  if (value === "Present") return value
+  const match = value.match(/^(\d{4})-(\d{2})$/)
+  if (!match) return value
+  return new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" }).format(new Date(Number(match[1]), Number(match[2]) - 1, 1))
+}
+
 export default function WorkExperience({ detailed = false }: { detailed?: boolean }) {
   const [experiences, setExperiences] = useState<Experience[]>([])
   useEffect(() => { fetch("/api/experiences").then((r) => r.ok ? r.json() : { experiences: [] }).then((d) => setExperiences(d.experiences || [])).catch(() => setExperiences([])) }, [])
@@ -28,7 +36,7 @@ export default function WorkExperience({ detailed = false }: { detailed?: boolea
       </div>
       <div className="space-y-5">
         {visible.map((item) => <article key={item.id} className="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row"><div className="flex gap-3"><div className="rounded-xl bg-purple-500/15 p-3 text-purple-300"><Briefcase size={20} /></div><div><h3 className="text-xl font-semibold text-white">{item.role}</h3><p className="text-purple-200">{item.company}{item.location ? ` · ${item.location}` : ""}</p></div></div>{(item.start_date || item.end_date) && <p className="flex items-center gap-2 text-sm text-slate-400"><Calendar size={15} />{item.start_date} – {item.end_date || "Present"}</p>}</div>
+          <div className="flex flex-col justify-between gap-3 sm:flex-row"><div className="flex gap-3"><div className="rounded-xl bg-purple-500/15 p-3 text-purple-300"><Briefcase size={20} /></div><div><h3 className="text-xl font-semibold text-white">{item.role}</h3><p className="text-purple-200">{item.company}{item.location ? ` · ${item.location}` : ""}</p></div></div>{(item.start_date || item.end_date) && <p className="flex items-center gap-2 text-sm text-slate-400"><Calendar size={15} />{formatMonth(item.start_date)}{item.end_date ? ` – ${formatMonth(item.end_date)}` : ""}</p>}</div>
           {item.description && <p className="mt-4 leading-relaxed text-slate-300">{item.description}</p>}
           {!!item.technologies?.length && <div className="mt-4 flex flex-wrap gap-2">{item.technologies.map((tech) => <span key={tech} className="rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1 text-xs text-blue-200">{tech}</span>)}</div>}
         </article>)}

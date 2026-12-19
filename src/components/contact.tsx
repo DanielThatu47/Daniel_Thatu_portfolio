@@ -44,7 +44,13 @@ export default function Contact() {
         body: JSON.stringify(formData),
       })
 
-      const data = await response.json()
+      const responseText = await response.text()
+      let data: { message?: string; error?: string } = {}
+      try {
+        data = JSON.parse(responseText)
+      } catch {
+        data = { error: responseText || `Request failed with status ${response.status}` }
+      }
 
       if (response.ok) {
         setSubmitStatus({
