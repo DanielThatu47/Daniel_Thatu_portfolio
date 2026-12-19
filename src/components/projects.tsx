@@ -228,7 +228,7 @@ export default function Projects() {
 
               <div className="p-6">
                 <div className="flex items-center mb-4">
-                  <div className={`p-3 rounded-xl bg-gradient-to-r ${project.gradient} mr-4`}>
+                  <div className={`p-3 rounded-xl bg-gradient-to-r ${project.gradient || "from-purple-400 to-pink-600"} mr-4`}>
                     <Icon size={24} className="text-white" />
                   </div>
                   <div className="flex-1">
@@ -242,14 +242,17 @@ export default function Projects() {
                   </div>
                 </div>
 
-                <p className="text-gray-300 mb-4 leading-relaxed line-clamp-3">{project.description}</p>
+                <div className="mb-5">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">About this project</p>
+                  <p className="text-gray-300 leading-relaxed line-clamp-3">{project.description}</p>
+                </div>
 
                 {project.project_type === "apk" && apkUrls[project.id] && <a href={apkUrls[project.id]} target="_blank" rel="noopener noreferrer" className="mb-4 inline-flex items-center gap-2 rounded-lg border border-purple-400/30 bg-purple-400/10 px-3 py-2 text-sm text-purple-200 hover:bg-purple-400/20"><Smartphone size={15} /> Download APK</a>}
 
                 <div className="mb-4">
-                  <h4 className="text-sm font-semibold text-purple-300 mb-2">Key Features:</h4>
+                  <h4 className="text-sm font-semibold text-purple-300 mb-2">Key Features</h4>
                   <ul className="text-sm text-gray-400 space-y-1">
-                    {project.features.slice(0, 3).map((feature, idx) => (
+                    {(project.features || []).slice(0, 3).map((feature, idx) => (
                       <li key={idx} className="flex items-start">
                         <span className="text-purple-400 mr-2">•</span>
                         {feature}
@@ -259,9 +262,9 @@ export default function Projects() {
                 </div>
 
                 <div className="mb-6">
-                  <h4 className="text-sm font-semibold text-blue-300 mb-2">Technologies:</h4>
+                  <h4 className="text-sm font-semibold text-blue-300 mb-2">Tech Stack</h4>
                   <div className="flex flex-wrap gap-2">
-                    {project.technologies.slice(0, 4).map((tech, idx) => (
+                    {(project.technologies || []).slice(0, 4).map((tech, idx) => (
                       <span
                         key={idx}
                         className="px-2 py-1 bg-blue-900/30 text-blue-300 text-xs rounded-full border border-blue-800"
@@ -269,9 +272,9 @@ export default function Projects() {
                         {tech}
                       </span>
                     ))}
-                    {project.technologies.length > 4 && (
+                    {(project.technologies || []).length > 4 && (
                       <span className="px-2 py-1 bg-gray-700/30 text-gray-400 text-xs rounded-full border border-gray-600">
-                        +{project.technologies.length - 4} more
+                        +{(project.technologies || []).length - 4} more
                       </span>
                     )}
                   </div>
