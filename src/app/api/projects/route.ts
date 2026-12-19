@@ -12,8 +12,11 @@ function authorized(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   if (!url || !serviceKey) return NextResponse.json({ projects: [] })
-  const id = new URL(request.url).searchParams.get("id")
-  let query = adminClient.from("projects").select("*").eq("is_published", true).order("display_order", { ascending: true })
+  const searchParams = new URL(request.url).searchParams
+  const id = searchParams.get("id")
+  const includeDrafts = searchParams.get("admin") === "1" && authorized(request)
+  let query = adminClient.from("projects").select("*").order("display_order", { ascending: true })
+  if (!includeDrafts) query = query.eq("is_published", true)
   if (id) query = query.eq("id", id)
   const { data, error } = await query
   if (error) return NextResponse.json({ error: "Failed to fetch projects", details: error.message }, { status: 500 })
