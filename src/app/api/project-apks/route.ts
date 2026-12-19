@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js"
 
 const adminToken = process.env.ADMIN_SECRET_TOKEN || ""
 const serverSupabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co", process.env.SUPABASE_SERVICE_ROLE_KEY || "placeholder")
+const MAX_APK_SIZE = 200 * 1024 * 1024
 function authorized(request: NextRequest) { return Boolean(adminToken && (request.headers.get("x-admin-token") === adminToken || request.cookies.get("admin_session")?.value === adminToken)) }
 
 export async function GET(request: NextRequest) {
@@ -24,16 +25,21 @@ export async function POST(request: NextRequest) {
     const version = String(formData.get("version") || "1.0.0")
     if (!apkFile || !projectId) return NextResponse.json({ error: "APK file and project are required" }, { status: 400 })
     if (!apkFile.name.toLowerCase().endsWith(".apk")) return NextResponse.json({ error: "Please select a valid .apk file" }, { status: 400 })
-    if (apkFile.size > 200 * 1024 * 1024) return NextResponse.json({ error: "APK must be smaller than 200MB" }, { status: 400 })
+    if (!apkFile.size) return NextResponse.json({ error: "The selected APK is empty" }, { status: 400 })
+    if (apkFile.size > MAX_APK_SIZE) return NextResponse.json({ error: "APK must be smaller than 200 MB" }, { status: 400 })
+
+    const { error: bucketError } = await serverSupabase.storage.getBucket("project-apks")
+    if (bucketError) return NextResponse.json({ error: "The project-apks storage bucket is unavailable", details: bucketError.message }, { status: 500 })
 
     const { data: existingApk } = await serverSupabase.from("project_apks").select("apk_filename").eq("project_id", projectId).maybeSingle()
-    if (existingApk?.apk_filename) await serverSupabase.storage.from("project-apks").remove([existingApk.apk_filename])
     const fileName = `${projectId}/${Date.now()}-${apkFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`
-    const { error: uploadError } = await serverSupabase.storage.from("project-apks").upload(fileName, apkFile, { contentType: "application/vnd.android.package-archive", upsert: true })
+    const fileBuffer = Buffer.from(await apkFile.arrayBuffer())
+    const { error: uploadError } = await serverSupabase.storage.from("project-apks").upload(fileName, fileBuffer, { contentType: "application/vnd.android.package-archive", cacheControl: "3600", upsert: true })
     if (uploadError) return NextResponse.json({ error: "Storage upload failed. Confirm the project-apks bucket exists.", details: uploadError.message }, { status: 500 })
     const { data: publicData } = serverSupabase.storage.from("project-apks").getPublicUrl(fileName)
     const { data, error } = await serverSupabase.from("project_apks").upsert({ project_id: projectId, filename: apkFile.name, apk_url: publicData.publicUrl, apk_filename: fileName, file_size: apkFile.size, version, updated_at: new Date().toISOString() }, { onConflict: "project_id" }).select().single()
     if (error) { await serverSupabase.storage.from("project-apks").remove([fileName]); return NextResponse.json({ error: "Database save failed", details: error.message }, { status: 500 }) }
+    if (existingApk?.apk_filename && existingApk.apk_filename !== fileName) await serverSupabase.storage.from("project-apks").remove([existingApk.apk_filename])
     return NextResponse.json({ success: true, message: "APK uploaded successfully", data })
   } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Internal server error" }, { status: 500 }) }
 }
