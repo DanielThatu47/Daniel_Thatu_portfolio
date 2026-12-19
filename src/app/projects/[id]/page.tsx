@@ -213,7 +213,7 @@ export default function ProjectDetailsPage() {
             }}
           >
             <ArrowLeft size={20} />
-            <span>Back to Projects</span>
+            <span>Back to portfolio</span>
           </Link>
         </div>
 

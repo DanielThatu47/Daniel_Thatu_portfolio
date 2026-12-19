@@ -25,6 +25,9 @@ export default function AdminPage() {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
+    const requestedTab = new URLSearchParams(window.location.search).get("tab")
+    if (requestedTab && ["resume", "screenshots", "projects", "apks", "experience"].includes(requestedTab)) setActiveTab(requestedTab)
+
     const checkSession = () => {
       const sessionData = localStorage.getItem(SESSION_KEY)
       if (sessionData) {

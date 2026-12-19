@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Edit3, Save, Sparkles, X } from "lucide-react"
+import { Edit3, Save, Sparkles, Trash2, X } from "lucide-react"
 import { TECHNOLOGY_CATEGORIES, TECHNOLOGY_GROUPS, type TechnologyCategory } from "@/lib/technology-options"
 
 type ProjectForm = { id: string; title: string; description: string; technologies: string; features: string; duration: string; github: string; live: string; project_type: "website" | "apk"; display_order: string; is_published: boolean }
@@ -24,6 +24,16 @@ export default function ProjectManager() {
   const loadProjects = async () => { const response = await fetch("/api/projects?admin=1", { cache: "no-store" }); const data = parse(await response.text()); if (response.ok) setProjects(data.projects || []) }
   useEffect(() => { loadProjects().catch(() => setMessage("Could not load saved projects.")) }, [])
   const loadProject = (id: string) => { const project = projects.find((item) => item.id === id); if (project) { setForm(toForm(project)); setMessage(`Loaded “${project.title}” for editing.`) } }
+  const deleteProject = async (id: string) => {
+    const project = projects.find((item) => item.id === id)
+    if (!project || !confirm(`Delete “${project.title}”? This removes the project record; manage its APK and screenshots separately.`)) return
+    const response = await fetch(`/api/projects?id=${id}`, { method: "DELETE" })
+    const data = parse(await response.text())
+    if (!response.ok) { setMessage(data.error || data.details || "Could not delete project."); return }
+    if (form.id === id) setForm(initialForm)
+    setMessage("Project deleted.")
+    await loadProjects()
+  }
   const save = async () => {
     setMessage("")
     if (!form.id.trim() || !form.title.trim() || !form.description.trim()) { setMessage("Project ID, title, and About this project description are required."); return }
@@ -40,7 +50,7 @@ export default function ProjectManager() {
 
   return <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl shadow-black/10 md:p-7">
     <div className="mb-7 flex items-start gap-4"><div className="rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 p-3"><Sparkles size={20} className="text-white" /></div><div><h2 className="text-2xl font-bold text-white">Add or edit project</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">Choose a saved project, then select as many technologies as you used. Selected chips are saved to the project and shown on the homepage and detail page.</p></div></div>
-    <div className="mb-6 rounded-2xl border border-purple-400/20 bg-purple-400/5 p-4"><label><span className={labelClass}>Edit an existing project</span><select className={inputClass} defaultValue="" onChange={(e) => loadProject(e.target.value)}><option value="">Choose a saved project…</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.title} {project.is_published ? "(published)" : "(draft)"}</option>)}</select></label><p className="mt-2 text-xs text-slate-500">All legacy projects are already stored and published in the database.</p></div>
+    <div className="mb-6 rounded-2xl border border-purple-400/20 bg-purple-400/5 p-4"><label><span className={labelClass}>Edit an existing project</span><select className={inputClass} defaultValue="" onChange={(e) => loadProject(e.target.value)}><option value="">Choose a saved project…</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.title} {project.is_published ? "(published)" : "(draft)"}</option>)}</select></label><div className="mt-4 space-y-2">{projects.map((project) => <div key={project.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/10 px-3 py-2"><div className="min-w-0"><p className="truncate text-sm text-white">{project.title}</p><p className="truncate text-xs text-slate-500">{project.id}</p></div><div className="flex shrink-0 gap-2"><button type="button" onClick={() => loadProject(project.id)} className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-white/10"><Edit3 size={13} /> Edit</button><button type="button" onClick={() => deleteProject(project.id)} className="rounded-lg p-1.5 text-red-300 hover:bg-red-500/10" aria-label={`Delete ${project.title}`}><Trash2 size={15} /></button></div></div>)}</div><p className="mt-3 text-xs text-slate-500">All legacy projects are already stored and published in the database.</p></div>
     <div className="grid gap-5 md:grid-cols-2"><label><span className={labelClass}>Project ID <span className="text-purple-300">*</span></span><input className={inputClass} value={form.id} onChange={(e) => update("id", e.target.value)} placeholder="weather-app" /></label><label><span className={labelClass}>Project title <span className="text-purple-300">*</span></span><input className={inputClass} value={form.title} onChange={(e) => update("title", e.target.value)} placeholder="Project title" /></label><label><span className={labelClass}>Date or duration</span><input className={inputClass} value={form.duration} onChange={(e) => update("duration", e.target.value)} placeholder="Jan 2025 – May 2025" /></label><label><span className={labelClass}>Project type</span><select className={inputClass} value={form.project_type} onChange={(e) => update("project_type", e.target.value as ProjectForm["project_type"])}><option value="website">Website project</option><option value="apk">Android APK project</option></select></label><label><span className={labelClass}>GitHub URL</span><input className={inputClass} value={form.github} onChange={(e) => update("github", e.target.value)} placeholder="https://github.com/..." /></label><label><span className={labelClass}>Live website URL</span><input className={inputClass} value={form.live} onChange={(e) => update("live", e.target.value)} placeholder="https://..." /></label><label><span className={labelClass}>Display order</span><input type="number" min="0" className={inputClass} value={form.display_order} onChange={(e) => update("display_order", e.target.value)} placeholder="0" /></label></div>
     <label className="mt-5 block"><span className={labelClass}>About this project <span className="text-purple-300">*</span></span><textarea className={inputClass} value={form.description} onChange={(e) => update("description", e.target.value)} placeholder="Explain what you built, the problem it solves, and your contribution." rows={5} /></label>
     <label className="mt-5 block"><span className={labelClass}>Key features <span className="text-slate-500">(one per line)</span></span><textarea className={inputClass} value={form.features} onChange={(e) => update("features", e.target.value)} placeholder={"JWT authentication\nREST API integration\nResponsive dashboard"} rows={5} /></label>
