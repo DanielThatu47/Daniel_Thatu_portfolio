@@ -120,11 +120,13 @@ export default function ProjectDetailsPage() {
   const [screenshots, setScreenshots] = useState<ProjectScreenshot[]>([])
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
+  const [isProjectLoading, setIsProjectLoading] = useState(!project)
 
   useEffect(() => {
+    setIsProjectLoading(true)
     fetch(`/api/projects?id=${projectId}`).then((response) => response.ok ? response.json() : { projects: [] }).then((data) => {
       if (data.projects?.[0]) setProject(data.projects[0])
-    }).catch(() => undefined)
+    }).catch(() => undefined).finally(() => setIsProjectLoading(false))
     fetch(`/api/project-apks?project_id=${projectId}`).then((response) => response.ok ? response.json() : { apk: null }).then((data) => {
       if (data.apk?.apk_url) setApkUrl(data.apk.apk_url)
     }).catch(() => undefined)
@@ -173,6 +175,10 @@ export default function ProjectDetailsPage() {
   const prevImage = () => {
     if (!screenshots.length) return
     setCurrentImageIndex((prev) => (prev - 1 + screenshots.length) % screenshots.length)
+  }
+
+  if (isProjectLoading) {
+    return <div className="min-h-screen bg-black px-4 py-10 text-white"><div className="mx-auto max-w-6xl"><Link href="/#projects" className="flex items-center space-x-2 text-gray-400 hover:text-white"><ArrowLeft size={20} /><span>Back to portfolio</span></Link><div className="mt-12 animate-pulse space-y-5"><div className="h-10 w-2/3 rounded-xl bg-white/10" /><div className="h-5 w-1/3 rounded-lg bg-white/10" /><div className="h-72 rounded-3xl bg-white/5" /></div></div></div>
   }
 
   if (!project) {
