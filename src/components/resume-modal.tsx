@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Download, FileText, Loader2, X } from "lucide-react"
 
@@ -12,8 +12,10 @@ interface ResumeModalProps {
 
 export default function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalProps) {
   const [isLoading, setIsLoading] = useState(true)
+  const [viewerError, setViewerError] = useState("")
   const [downloadError, setDownloadError] = useState("")
   const [isMobile, setIsMobile] = useState(false)
+  const pdfContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 639px)")
@@ -39,9 +41,64 @@ export default function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalP
   useEffect(() => {
     if (isOpen) {
       setIsLoading(true)
+      setViewerError("")
       setDownloadError("")
     }
   }, [isOpen, resumeUrl])
+
+  useEffect(() => {
+    if (!isOpen || !resumeUrl || !pdfContainerRef.current) return
+    let cancelled = false
+    let pdfDocument: any
+    let loadingTask: any
+
+    const renderPdf = async () => {
+      setIsLoading(true)
+      setViewerError("")
+      const container = pdfContainerRef.current
+      if (!container) return
+      container.replaceChildren()
+
+      try {
+        const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs")
+        pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`
+        loadingTask = pdfjs.getDocument({ url: resumeUrl, withCredentials: false })
+        pdfDocument = await loadingTask.promise
+        if (cancelled) return
+
+        for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber += 1) {
+          const page = await pdfDocument.getPage(pageNumber)
+          if (cancelled) return
+          const baseViewport = page.getViewport({ scale: 1 })
+          const availableWidth = Math.max(container.clientWidth - (isMobile ? 16 : 32), 280)
+          const scale = Math.min(1.5, availableWidth / baseViewport.width)
+          const viewport = page.getViewport({ scale })
+          const canvas = document.createElement("canvas")
+          canvas.className = "mx-auto mb-4 block max-w-full rounded-sm bg-white shadow-xl last:mb-0"
+          canvas.width = Math.ceil(viewport.width)
+          canvas.height = Math.ceil(viewport.height)
+          canvas.setAttribute("aria-label", `Resume page ${pageNumber}`)
+          container.appendChild(canvas)
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise
+        }
+        if (!cancelled) setIsLoading(false)
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Failed to render resume PDF:", error)
+          setViewerError("The PDF preview could not be loaded on this device. Use Save PDF to view it in your browser.")
+          setIsLoading(false)
+        }
+      }
+    }
+
+    renderPdf()
+    return () => {
+      cancelled = true
+      loadingTask?.destroy?.()
+      pdfDocument?.destroy?.()
+      if (pdfContainerRef.current) pdfContainerRef.current.replaceChildren()
+    }
+  }, [isOpen, resumeUrl, isMobile])
 
   const handleDownload = async () => {
     setDownloadError("")
@@ -65,10 +122,6 @@ export default function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalP
     }
   }
 
-  const viewerUrl = isMobile
-    ? `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(resumeUrl)}`
-    : `${resumeUrl}#toolbar=1&navpanes=0&scrollbar=1&view=FitH`
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -91,29 +144,17 @@ export default function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalP
             <header className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="rounded-lg bg-purple-500/15 p-2 text-purple-300"><FileText size={18} /></div>
-                <div className="min-w-0">
-                  <h2 id="resume-preview-title" className="truncate font-semibold text-white">Daniel Thatu — Resume</h2>
-                  <p className="text-xs text-slate-400">Preview the latest uploaded resume</p>
-                </div>
+                <div className="min-w-0"><h2 id="resume-preview-title" className="truncate font-semibold text-white">Daniel Thatu — Resume</h2><p className="text-xs text-slate-400">Preview the latest uploaded resume</p></div>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={handleDownload} className="inline-flex items-center gap-2 rounded-xl border border-purple-300/30 bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-950/30 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300 sm:px-4">
-                  <Download size={15} /> <span>{isMobile ? "Save PDF" : "Download PDF"}</span>
-                </button>
-                <button type="button" onClick={onClose} aria-label="Close resume preview" className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white">
-                  <X size={20} />
-                </button>
+                <button type="button" onClick={handleDownload} className="inline-flex items-center gap-2 rounded-xl border border-purple-300/30 bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-950/30 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300 sm:px-4"><Download size={15} /><span>{isMobile ? "Save PDF" : "Download PDF"}</span></button>
+                <button type="button" onClick={onClose} aria-label="Close resume preview" className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"><X size={20} /></button>
               </div>
             </header>
-            <div className="relative min-h-0 flex-1 bg-slate-800">
+            <div className="relative min-h-0 flex-1 overflow-y-auto bg-slate-800 p-2 sm:p-4">
               {isLoading && <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-slate-900 text-slate-300"><Loader2 className="animate-spin" size={20} /> Loading preview…</div>}
-              <iframe
-                title="Resume PDF preview"
-                src={viewerUrl}
-                className="h-full w-full border-0"
-                onLoad={() => setIsLoading(false)}
-                onError={() => setIsLoading(false)}
-              />
+              <div ref={pdfContainerRef} className="mx-auto w-full max-w-4xl" aria-label="Rendered resume PDF pages" />
+              {viewerError && !isLoading && <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center text-center"><FileText className="mb-4 text-slate-500" size={48} /><p className="text-sm leading-6 text-slate-300">{viewerError}</p><button type="button" onClick={handleDownload} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-4 py-2.5 text-sm font-semibold text-white"><Download size={16} /> Save PDF</button></div>}
             </div>
             {downloadError && <p className="border-t border-white/10 px-4 py-2 text-sm text-amber-300">{downloadError}</p>}
           </motion.div>
