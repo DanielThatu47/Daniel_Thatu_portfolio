@@ -61,9 +61,13 @@ export default function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalP
       link.remove()
       URL.revokeObjectURL(blobUrl)
     } catch {
-      setDownloadError("Download was blocked by the browser. Use Open in new tab, then save the PDF.")
+      setDownloadError("Download was blocked by the browser. Please try the Save PDF button again.")
     }
   }
+
+  const viewerUrl = isMobile
+    ? `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(resumeUrl)}`
+    : `${resumeUrl}#toolbar=1&navpanes=0&scrollbar=1&view=FitH`
 
   return (
     <AnimatePresence>
@@ -105,7 +109,7 @@ export default function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalP
               {isLoading && <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-slate-900 text-slate-300"><Loader2 className="animate-spin" size={20} /> Loading preview…</div>}
               <iframe
                 title="Resume PDF preview"
-                src={`${resumeUrl}#toolbar=${isMobile ? 0 : 1}&navpanes=0&scrollbar=1&view=FitH`}
+                src={viewerUrl}
                 className="h-full w-full border-0"
                 onLoad={() => setIsLoading(false)}
                 onError={() => setIsLoading(false)}
