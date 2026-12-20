@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { Menu, X } from "lucide-react"
 
@@ -10,6 +10,7 @@ const navItems = [
   { name: "Home", href: "#home" },
   { name: "About", href: "#about" },
   { name: "Education", href: "#education" },
+  { name: "Experience", href: "#experience" },
   { name: "Projects", href: "#projects" },
   { name: "Skills", href: "#skills" },
   { name: "Achievements", href: "#achievements" },
@@ -24,6 +25,8 @@ interface NavigationProps {
 export default function Navigation({ onResumeClick }: NavigationProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -44,6 +47,16 @@ export default function Navigation({ onResumeClick }: NavigationProps) {
       document.removeEventListener("keydown", handleKeyDown)
       document.body.style.overflow = ""
     }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleOutsidePointer = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (!menuRef.current?.contains(target) && !menuButtonRef.current?.contains(target)) setIsOpen(false)
+    }
+    document.addEventListener("pointerdown", handleOutsidePointer)
+    return () => document.removeEventListener("pointerdown", handleOutsidePointer)
   }, [isOpen])
 
   const handleResumeClick = (e: React.MouseEvent) => {
@@ -101,6 +114,7 @@ export default function Navigation({ onResumeClick }: NavigationProps) {
           <div className="md:hidden">
             <button
               type="button"
+              ref={menuButtonRef}
               onClick={() => setIsOpen(!isOpen)}
               aria-expanded={isOpen}
               aria-controls="mobile-navigation"
@@ -119,6 +133,7 @@ export default function Navigation({ onResumeClick }: NavigationProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             id="mobile-navigation"
+            ref={menuRef}
             className="md:hidden bg-slate-950/95 backdrop-blur-md rounded-2xl border border-white/10 p-4 mb-4 shadow-2xl"
           >
             {navItems.map((item) => (

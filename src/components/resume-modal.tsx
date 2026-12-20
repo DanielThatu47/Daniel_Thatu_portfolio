@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { Download, ExternalLink, FileText, Loader2, X } from "lucide-react"
+import { Download, FileText, Loader2, X } from "lucide-react"
 
 interface ResumeModalProps {
   isOpen: boolean
@@ -13,6 +13,15 @@ interface ResumeModalProps {
 export default function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [downloadError, setDownloadError] = useState("")
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 639px)")
+    const updateViewport = () => setIsMobile(mediaQuery.matches)
+    updateViewport()
+    mediaQuery.addEventListener("change", updateViewport)
+    return () => mediaQuery.removeEventListener("change", updateViewport)
+  }, [])
 
   useEffect(() => {
     if (!isOpen) return
@@ -84,11 +93,8 @@ export default function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalP
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-200 hover:bg-white/10 sm:flex">
-                  <ExternalLink size={15} /> Open in new tab
-                </a>
-                <button type="button" onClick={handleDownload} className="flex items-center gap-2 rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white hover:bg-purple-500">
-                  <Download size={15} /> <span className="hidden sm:inline">Download</span>
+                <button type="button" onClick={handleDownload} className="inline-flex items-center gap-2 rounded-xl border border-purple-300/30 bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-950/30 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300 sm:px-4">
+                  <Download size={15} /> <span>{isMobile ? "Save PDF" : "Download PDF"}</span>
                 </button>
                 <button type="button" onClick={onClose} aria-label="Close resume preview" className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white">
                   <X size={20} />
@@ -99,7 +105,7 @@ export default function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalP
               {isLoading && <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-slate-900 text-slate-300"><Loader2 className="animate-spin" size={20} /> Loading preview…</div>}
               <iframe
                 title="Resume PDF preview"
-                src={`${resumeUrl}#toolbar=1&navpanes=0&view=FitH`}
+                src={`${resumeUrl}#toolbar=${isMobile ? 0 : 1}&navpanes=0&scrollbar=1&view=FitH`}
                 className="h-full w-full border-0"
                 onLoad={() => setIsLoading(false)}
                 onError={() => setIsLoading(false)}

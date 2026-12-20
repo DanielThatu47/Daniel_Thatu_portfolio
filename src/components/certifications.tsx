@@ -73,7 +73,7 @@ export default function Certifications() {
               className="bg-gray-900/50 backdrop-blur-sm rounded-xl p-8 border border-gray-800 hover:border-emerald-500/50 transition-all duration-300 group"
             >
               <div className="flex items-center mb-6">
-                <div className={`p-4 rounded-lg bg-gradient-to-r ${cert.gradient} mr-4`}>
+                <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r ${cert.gradient} mr-4 shadow-lg shadow-black/20`}>
                   <Icon size={28} className="text-white" />
                 </div>
                 <div>
