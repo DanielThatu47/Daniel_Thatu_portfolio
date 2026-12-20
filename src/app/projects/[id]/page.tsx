@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { ArrowLeft, Calendar, ChevronLeft, ChevronRight, ImageIcon, Smartphone, Globe } from "lucide-react"
+import { ArrowLeft, Calendar, ChevronLeft, ChevronRight, Home, ImageIcon, Smartphone, Globe } from "lucide-react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 
@@ -178,7 +178,7 @@ export default function ProjectDetailsPage() {
   }
 
   if (isProjectLoading) {
-    return <div className="min-h-screen bg-black px-4 py-10 text-white"><div className="mx-auto max-w-6xl"><Link href="/#projects" className="flex items-center space-x-2 text-gray-400 hover:text-white"><ArrowLeft size={20} /><span>Back to portfolio</span></Link><div className="mt-12 animate-pulse space-y-5"><div className="h-10 w-2/3 rounded-xl bg-white/10" /><div className="h-5 w-1/3 rounded-lg bg-white/10" /><div className="h-72 rounded-3xl bg-white/5" /></div></div></div>
+    return <div className="min-h-screen bg-black px-4 py-6 text-white sm:py-10"><div className="mx-auto max-w-6xl"><Link href="/" aria-label="Back to home page" className="group inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 px-3.5 py-2.5 text-sm font-medium text-slate-200 shadow-lg shadow-black/10 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300 sm:px-4"><ArrowLeft size={17} className="transition-transform group-hover:-translate-x-0.5" aria-hidden="true" /><span>Back to Home</span><Home size={15} className="ml-0.5 text-purple-300" aria-hidden="true" /></Link><div className="mt-12 animate-pulse space-y-5"><div className="h-10 w-2/3 rounded-xl bg-white/10" /><div className="h-5 w-1/3 rounded-lg bg-white/10" /><div className="h-72 rounded-3xl bg-white/5" /></div></div></div>
   }
 
   if (!project) {
@@ -197,23 +197,16 @@ export default function ProjectDetailsPage() {
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Header - Only Back Link */}
+        {/* Header - Back to the portfolio home page */}
         <div className="mb-8">
           <Link
-            href="/#projects"
-            className="flex items-center space-x-2 text-gray-400 hover:text-white transition-colors"
-            onClick={() => {
-              // Scroll to projects section when going back
-              setTimeout(() => {
-                const projectsSection = document.getElementById("projects")
-                if (projectsSection) {
-                  projectsSection.scrollIntoView({ behavior: "smooth", block: "start" })
-                }
-              }, 100)
-            }}
+            href="/"
+            aria-label="Back to home page"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 px-3.5 py-2.5 text-sm font-medium text-slate-200 shadow-lg shadow-black/10 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300 sm:px-4"
           >
-            <ArrowLeft size={20} />
-            <span>Back to portfolio</span>
+            <ArrowLeft size={17} className="transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+            <span>Back to Home</span>
+            <Home size={15} className="ml-0.5 text-purple-300" aria-hidden="true" />
           </Link>
         </div>
 
