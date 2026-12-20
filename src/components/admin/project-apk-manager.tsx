@@ -78,7 +78,8 @@ export default function ProjectApkManager() {
       setSelectedFile(null)
       await loadProjectsAndApks()
     } catch (error: any) {
-      setNotification({ isOpen: true, type: "error", message: error.message || "Upload failed." })
+      const message = error.message || "Upload failed."
+      setNotification({ isOpen: true, type: "error", message: message.includes("FUNCTION_PAYLOAD_TOO_LARGE") ? "The server rejected the upload before it reached storage. Please retry after refreshing the admin session." : message })
     } finally {
       setIsUploading(false)
     }
