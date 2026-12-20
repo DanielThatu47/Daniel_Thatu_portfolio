@@ -5,6 +5,7 @@ import { useInView } from "framer-motion"
 import { useRef, useState, useEffect } from "react"
 import { Github, ExternalLink, Calendar, TrendingUp, Brain, Heart, Eye, Smartphone, Globe } from "lucide-react"
 import Link from "next/link"
+import { rememberPortfolioSection } from "@/lib/navigation-state"
 
 interface ProjectScreenshot {
   id: string
@@ -283,6 +284,7 @@ export default function Projects() {
                 <div className="flex space-x-2">
                   <Link
                     href={`/projects/${project.id}`}
+                    onClick={() => rememberPortfolioSection("projects")}
                     className="flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 px-3 py-2 rounded-xl transition-colors duration-200 flex-1 justify-center text-sm text-white"
                   >
                     <Eye size={14} />

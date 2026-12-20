@@ -22,7 +22,13 @@ import { CIcon } from "@coreui/icons-react"
 import { cibDjango, cibFlask, cibMongodb, cibMysql } from "@coreui/icons"
 import { Code, Database, Cloud, Users, FileCode, Layers, Server, Brain } from "lucide-react"
 
-// Tech icons mapping using FontAwesome and CoreUI icons with proper styling
+const simpleIconSlugs: Record<string, string> = {
+  "React Native": "react",
+  "Tailwind CSS": "tailwindcss",
+  "Express.js": "express",
+}
+
+// Use bundled brand icons first, then branded Simple Icons for technologies not covered above.
 const TechIcon = ({ name, className = "w-6 h-6" }: { name: string; className?: string }) => {
   const iconMap: { [key: string]: JSX.Element } = {
     // Programming Languages
@@ -52,7 +58,12 @@ const TechIcon = ({ name, className = "w-6 h-6" }: { name: string; className?: s
     GitHub: <FontAwesomeIcon icon={faGithub} className={`${className} text-gray-500`} />,
   }
 
-  return iconMap[name] || null
+  if (iconMap[name]) return iconMap[name]
+  if (name === "AutomationEdge Process Studio") {
+    return <span className={`${className} inline-flex items-center justify-center rounded-md bg-gradient-to-br from-cyan-300 via-blue-500 to-indigo-700 text-[10px] font-black tracking-[-0.08em] text-white shadow-lg shadow-blue-500/20`} aria-label="AutomationEdge Process Studio">AE</span>
+  }
+  const slug = simpleIconSlugs[name]
+  return slug ? <img src={`https://cdn.simpleicons.org/${slug}`} alt="" className={`${className} object-contain`} loading="lazy" /> : null
 }
 
 const skillsData = {
@@ -80,6 +91,11 @@ const skillsData = {
     icon: Cloud,
     skills: ["Amazon Web Services (AWS)", "Jenkins", "Git", "GitHub"],
     color: "from-indigo-400 to-purple-600",
+  },
+  "Automation & RPA": {
+    icon: Brain,
+    skills: ["AutomationEdge Process Studio"],
+    color: "from-cyan-400 to-indigo-600",
   },
   "Soft Skills": {
     icon: Users,

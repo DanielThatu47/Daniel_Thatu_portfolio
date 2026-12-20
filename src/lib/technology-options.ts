@@ -6,7 +6,7 @@ export const TECHNOLOGY_GROUPS = {
   Mobile: ["Android", "Kotlin", "Java Android", "React Native", "Flutter", "Expo", "Swift", "SwiftUI"],
   "AI, ML & Data": ["Python ML", "Machine Learning", "NLP", "OpenAI API", "Pandas", "NumPy", "TensorFlow", "PyTorch", "scikit-learn", "Power BI", "Apache Spark"],
   Testing: ["Jest", "Cypress", "Playwright", "Postman", "JUnit", "Selenium", "PyTest", "Mockito"],
-  Tools: ["VS Code", "IntelliJ IDEA", "Figma", "Maven", "Gradle", "npm", "pnpm", "Yarn", "Jira", "Confluence", "Agile/Scrum"],
+  Tools: ["VS Code", "IntelliJ IDEA", "Figma", "Maven", "Gradle", "npm", "pnpm", "Yarn", "Jira", "Confluence", "Agile/Scrum", "AutomationEdge Process Studio"],
 } as const
 
 export type TechnologyCategory = keyof typeof TECHNOLOGY_GROUPS

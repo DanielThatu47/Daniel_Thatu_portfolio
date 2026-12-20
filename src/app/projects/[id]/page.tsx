@@ -132,20 +132,6 @@ export default function ProjectDetailsPage() {
     }).catch(() => undefined)
   }, [projectId])
 
-  // Scroll to top when component mounts or project changes
-  useEffect(() => {
-    // Smooth scroll to top
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "smooth",
-    })
-
-    // Also ensure document body is scrolled to top (fallback)
-    document.documentElement.scrollTop = 0
-    document.body.scrollTop = 0
-  }, [projectId]) // Re-run when projectId changes
-
   useEffect(() => {
     if (projectId) {
       fetchScreenshots()

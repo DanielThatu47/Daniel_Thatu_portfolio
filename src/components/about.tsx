@@ -22,14 +22,16 @@ export default function About() {
         </h2>
         <div className="max-w-4xl mx-auto">
           <p className="text-lg text-gray-300 leading-relaxed mb-8">
-            I'm a passionate Full Stack Developer and AI enthusiast who recently completed my B.E in Information
-            Technology from St. Francis Institute of Technology, Mumbai. With a strong foundation in modern web
-            technologies and machine learning, I love building innovative solutions that solve real-world problems.
+            I'm a software developer currently working as an RPA Developer at La Esfera Multiservices LLP, where I
+            design and deliver automation solutions that make operational workflows more reliable and efficient. My
+            day-to-day work combines process automation, backend engineering, API integration, and practical problem
+            solving for business teams.
           </p>
           <p className="text-lg text-gray-300 leading-relaxed">
-            My expertise spans across the MERN stack, Python, AI/ML, and cloud technologies. I've successfully delivered
-            multiple projects including stock prediction systems, AI-powered quiz generators, and NGO management
-            platforms, each demonstrating my commitment to creating impactful and user-centric applications.
+            Alongside RPA, I work across Java, Python, Spring Boot, React, databases, cloud tooling, and AI/ML
+            integrations. I enjoy turning requirements into maintainable products—from internal automation and REST
+            services to full-stack applications such as trading, education, and NGO management platforms—while
+            continuing to grow as a professional engineer.
           </p>
         </div>
       </motion.div>

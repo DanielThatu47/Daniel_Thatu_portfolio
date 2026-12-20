@@ -14,6 +14,7 @@ import WorkExperience from "@/components/work-experience"
 import Navigation from "@/components/navigation"
 import ScrollToggle from "@/components/scroll-to-top"
 import ResumeModal from "@/components/resume-modal"
+import { consumePortfolioSection } from "@/lib/navigation-state"
 
 export default function Home() {
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false)
@@ -63,6 +64,24 @@ export default function Home() {
       lenis.destroy()
       cancelAnimationFrame(rafId)
     }
+  }, [])
+
+  useEffect(() => {
+    const section = consumePortfolioSection()
+    if (!section) return
+
+    let attempts = 0
+    const restore = () => {
+      const target = document.getElementById(section)
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" })
+        return
+      }
+      attempts += 1
+      if (attempts < 20) window.setTimeout(restore, 100)
+    }
+
+    window.setTimeout(restore, 150)
   }, [])
 
   const handleResumeClick = () => {
