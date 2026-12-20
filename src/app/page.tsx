@@ -20,9 +20,9 @@ export default function Home() {
   const [resumeUrl, setResumeUrl] = useState("/resume/Daniel_Thatu_Resume.pdf")
 
   useEffect(() => {
-    // Enhanced Lenis configuration for smoother scrolling
+    // Keep the smooth scroll responsive, especially after the tab has been idle.
     const lenis = new Lenis({
-      duration: 1.8,
+      duration: 0.85,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       direction: "vertical",
       gestureDirection: "vertical",
